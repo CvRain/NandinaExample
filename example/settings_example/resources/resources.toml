@@ -1,7 +1,0 @@
-package = "org.nandina.example"
-
-excludes = ["demo-font.ttf"]
-
-[[roots]]
-path = "../assets"
-key_prefix = ""
