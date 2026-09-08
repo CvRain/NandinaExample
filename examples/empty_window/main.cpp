@@ -1,6 +1,5 @@
-#include "app/nan_application.hpp"
-
-#include "widget/controls.hpp"
+#include <nandina/app/nan_application.hpp>
+#include <nandina/widget/controls.hpp>
 
 using namespace nandina;
 

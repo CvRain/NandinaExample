@@ -12,3 +12,4 @@ nandina_subproject = subproject(
 nandina_dep = nandina_subproject.get_variable('nandina_dep')
 
 subdir('examples')
+subdir('getting_started')
