@@ -21,6 +21,18 @@ NandinaUI（南天竹）是一个用 **C++26** 编写、基于 **Meson** 构建�
 
 **当前仓库为正式组件库 NandinaUI 的代码示例库，存放示例代码与演示应用。**
 
+## 构建
+
+```bash
+meson setup buildDir
+meson compile -C buildDir
+```
+
+NandinaUI 以源码子项目引入；根 `meson.build` 已关闭框架开发期开关（测试、showcase、
+notebook、probe、playground）。构建配置、IDE 目标列表的来源与重建步骤见
+[构建与 IDE 配置](docs/build.md)；示例选题与学习路径见
+[示例库规划](docs/examples-roadmap.md)。
+
 
 ## 📄 许可证
 

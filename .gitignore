@@ -9,6 +9,28 @@ subprojects/libpng-*/
 subprojects/tomlplusplus-*/
 subprojects/.wraplock
 
+# Meson 解析“子项目的子项目”时在顶层生成的 wrap 重定向，以及按需下载的依赖检出。
+# 它们是 NandinaUI 子项目的构建产物，不属于本仓库源码。
+subprojects/SDL3.wrap
+subprojects/freetype.wrap
+subprojects/fribidi.wrap
+subprojects/harfbuzz.wrap
+subprojects/nlohmann_json.wrap
+subprojects/spdlog.wrap
+subprojects/tomlplusplus.wrap
+subprojects/utf8proc.wrap
+subprojects/box2d/
+subprojects/Catch2/
+subprojects/SDL3/
+subprojects/freetype/
+subprojects/fribidi/
+subprojects/harfbuzz/
+subprojects/nlohmann_json/
+subprojects/raylib/
+subprojects/spdlog/
+subprojects/tomlplusplus/
+subprojects/utf8proc/
+
 # ── IDE / 编辑器配置 ─────────────────────────────────────
 .clangd/
 .idea/

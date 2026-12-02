@@ -25,7 +25,10 @@ jobs:
           submodules: recursive
       - name: Configure git
         run: git config --global --add safe.directory '*'
+      # NandinaUI 的第三方依赖是 wrap，嵌套在 subprojects/nandina/subprojects 下；
+      # 由 Meson 在 configure 阶段按需下载（依赖是 commit pin 的），因此不用
+      # --wrap-mode=nodownload。
       - name: Configure
-        run: meson setup builddir --wrap-mode=nodownload
+        run: meson setup builddir
       - name: Build
         run: meson compile -C builddir
