@@ -16,12 +16,23 @@ namespace {
             // using standard imperative code to describe the UI interface
             // may appear slightly more complex than DSL-style syntax, but it can sometimes be more powerful.
             const auto label = ui.make<nandina::widget::Label>().build();
-            label->set_text("hello nandina window!");
+            label->set_text("Hello this is a window");
+            label->set_font_size(20);
 
-            auto container = ui.center().build();
-            container->set_child(label);
+            const auto button = ui.make<nandina::widget::Button>().build();
+            button->set_text("just a button");
+            button->set_font_size(14);
 
-            return container;
+            const auto layout = ui.column().build();
+            layout->set_cross_alignment(nandina::widget::LayoutAlignment::center);
+            layout->set_gap(10);
+            layout->add_child(label);
+            layout->add_child(button);
+
+            auto main_container = ui.center().build();
+            main_container->set_child(layout);
+
+            return main_container;
         }
     };
 
@@ -31,7 +42,19 @@ namespace {
             const auto &ui = context.ui();
 
             //Use more convenient DSL-style code syntax to describe UI interfaces
-            return ui.center(ui.make<nandina::widget::Label>("Hello nandina")).build();
+
+            const auto label = ui.make<nandina::widget::Label>()
+                    .text("Hello this is another page")
+                    .font_size(20);
+
+            const auto button = ui.make<nandina::widget::Button>("one button")
+                    .font_size(14);
+
+            const auto layout = ui.column(label, button)
+                    .cross_alignment(nandina::widget::LayoutAlignment::center)
+                    .gap(10);
+
+            return ui.center(layout).build();
         }
     };
 
@@ -44,15 +67,15 @@ namespace {
 
     protected:
         void on_setup() override {
-            const auto routers = nandina::app::Routes{
-                nandina::app::route<MainPage>(nandina::app::RouteOptions{
-                    .address = "example::main_page",
-                    .title = "main page"
-                })
+            const auto main_router = nandina::app::RouteOptions{
+                .address = "hello_window::main",
+                .title = "main page"
             };
 
-            auto &router = this->use_router(routers);
-            const auto _ = router.start<MainPage>();
+            auto routers = nandina::app::Routes{};
+            routers.add<MainPage>(main_router);
+
+            const auto _ = this->use_routes(routers).start<MainPage>();
         }
     };
 }
@@ -64,7 +87,10 @@ auto main() -> int {
         .height = 480
     };
 
-    nandina::app::NanApplication application{};
+    auto config = nandina::app::NanApplicationConfig{
+        .application_id = "com.nandina.example.hello_window",
+    };
+    nandina::app::NanApplication application{config};
     MainWindow main_window{application, window_config};
 
     application.run(main_window);

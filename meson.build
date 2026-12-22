@@ -25,7 +25,6 @@ project(
 nandina_consumer_options = [
     'build_tests=false',      # Catch2 与 tests/，仅框架维护者需要
     'showcase=false',         # 组件 showcase 应用
-    'examples=false',         # examples/notebook
     'playground=false',       # 未跟踪的本地 playground
     'sdl_page_probe=false',   # 跨平台页面探测程序
     'physics2d=disabled',     # 示例不需要 Box2D
@@ -42,3 +41,4 @@ nandina_subproject = subproject(
 nandina_dep = nandina_subproject.get_variable('nandina_dep')
 
 subdir('examples')
+subdir('getting_started')
