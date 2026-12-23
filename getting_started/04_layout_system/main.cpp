@@ -5,24 +5,25 @@
 using namespace nandina;
 
 namespace {
-    class FirstPage final: public app::Page<> {
+    class FirstPage final : public app::Page<> {
     public:
         [[nodiscard]] auto build(app::PageContext &context) -> widget::View override {
-            const auto& ui = context.ui();
+            const auto &ui = context.ui();
             return ui.center(ui.make<widget::Label>("Hello world!")).build();
         }
     };
 
     class MainWindow final : public app::NanWindow {
     public:
-        MainWindow(app::NanApplication &app, const app::WindowConfig &config)
-            : NanWindow(app, config) {
+        using NanWindow::NanWindow;
 
-            app::Routes routers;
-            routers.add<FirstPage>();
+    protected:
+        void on_setup() override {
+            app::Routes routes;
+            routes.add<FirstPage>();
 
-            auto& router = this->use_routes(routers);
-            const auto& _ = router.start<FirstPage>();
+            auto &router = use_routes(std::move(routes));
+            (void)router.start<FirstPage>();
         }
     };
 }
