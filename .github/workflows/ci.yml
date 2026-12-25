@@ -3,32 +3,147 @@ name: Examples CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MESON_VERSION: 1.7.2
+
 jobs:
   build:
+    name: build (${{ matrix.name }})
     runs-on: ubuntu-latest
-    container: gcc:16
+    timeout-minutes: 30
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc-16
+            image: gcc:16
+            cc: gcc
+            cxx: g++
+            extra_packages: ''
+          - name: clang-21
+            image: silkeh/clang:21-trixie
+            cc: clang
+            cxx: clang++
+            extra_packages: libstdc++-14-dev
+    env:
+      # Meson 仅在未设置 CC/CXX 或显式以 `ccache <compiler>` 声明时启用 ccache
+      CC: ccache ${{ matrix.cc }}
+      CXX: ccache ${{ matrix.cxx }}
+      CCACHE_DIR: ${{ runner.temp }}/ccache
+      CCACHE_MAXSIZE: 500M
+      CCACHE_COMPRESS: 'true'
+      CCACHE_COMPRESSLEVEL: '6'
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_NOHASHDIR: 'true'
     steps:
       - name: Install dependencies
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git python3 python3-pip ninja-build pkg-config cmake zstd \
-            zlib1g-dev libsqlite3-dev libssl-dev libx11-dev libxrandr-dev \
-            libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev
-          python3 -m pip install --break-system-packages --no-cache-dir meson
+            ca-certificates git python3 python3-pip ninja-build pkg-config cmake zstd ccache \
+            zlib1g-dev ${{ matrix.extra_packages }} \
+            libssl-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libxi-dev libxss-dev libxtst-dev libgl1-mesa-dev libglu1-mesa-dev
+          python3 -m pip install --break-system-packages --no-cache-dir "meson==${MESON_VERSION}"
+
       - uses: actions/checkout@v5
         with:
           submodules: recursive
+
       - name: Configure git
         run: git config --global --add safe.directory '*'
-      # NandinaUI 的第三方依赖是 wrap，嵌套在 subprojects/nandina/subprojects 下；
-      # 由 Meson 在 configure 阶段按需下载（依赖是 commit pin 的），因此不用
-      # --wrap-mode=nodownload。
+
+      - name: Report toolchain
+        run: |
+          "${{ matrix.cxx }}" --version
+          meson --version
+          ninja --version
+          cmake --version
+          ccache --version
+
+      # NandinaUI 的第三方依赖 wrap 位于 subprojects/nandina/subprojects 下。
+      # 以 *.wrap 哈希作为精确缓存键（不使用 restore-keys），避免依赖版本升级后命中陈旧检出。
+      - name: Restore wrap dependency cache
+        uses: actions/cache@v4
+        with:
+          path: subprojects/nandina/subprojects
+          key: wraps-${{ hashFiles('subprojects/nandina/subprojects/*.wrap') }}
+
+      # 仅预热示例实际需要的运行时 wrap（跳过根 meson.build 已禁用的 Catch2 与 box2d）。
+      # 已命中缓存的目录会被 Meson 自动跳过；configure 阶段保留默认 wrap 模式以兼容上游新增 wrap。
+      - name: Prewarm wrap dependencies
+        run: |
+          wraps=""
+          for f in subprojects/nandina/subprojects/*.wrap; do
+            name="$(basename "$f" .wrap)"
+            case "$name" in
+              Catch2|box2d) continue ;;
+              *) wraps="$wraps $name" ;;
+            esac
+          done
+          meson subprojects download --sourcedir subprojects/nandina $wraps
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ matrix.name }}-${{ hashFiles('meson.build', 'subprojects/nandina/meson.build', 'subprojects/nandina/subprojects/*.wrap') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-${{ matrix.name }}-${{ hashFiles('meson.build', 'subprojects/nandina/meson.build', 'subprojects/nandina/subprojects/*.wrap') }}-
+            ccache-${{ matrix.name }}-
+
       - name: Configure
-        run: meson setup builddir
+        run: |
+          ccache --zero-stats
+          meson setup buildDir -Dnandina:linux_window_system=x11
+
       - name: Build
-        run: meson compile -C builddir
+        run: meson compile -C buildDir
+
+      - name: Show ccache statistics
+        run: ccache --show-stats
+
+      - name: Verify built examples
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          targets = json.loads(Path("buildDir/meson-info/intro-targets.json").read_text(encoding="utf-8"))
+          executables = [
+              t for t in targets
+              if t.get("subproject") is None and t.get("type") == "executable"
+          ]
+          assert executables, "No top-level example executables found in Meson build graph"
+
+          rows = []
+          for target in executables:
+              bin_path = Path(target["filename"][0])
+              assert bin_path.is_file() and os.access(bin_path, os.X_OK), f"Missing executable: {bin_path}"
+              size_mb = bin_path.stat().st_size / (1024 * 1024)
+              rel_path = bin_path.relative_to(Path.cwd())
+              rows.append((target["name"], str(rel_path), f"{size_mb:.1f} MiB"))
+              print(f"OK: {target['name']} -> {rel_path} ({size_mb:.1f} MiB)")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(f"### Built Examples ({os.environ.get('MATRIX_NAME', '')})\n\n")
+                  fh.write("| Target | Binary | Size |\n| --- | --- | ---: |\n")
+                  for name, rel_path, size in rows:
+                      fh.write(f"| `{name}` | `{rel_path}` | {size} |\n")
+                  fh.write("\n")
+          PY
+        env:
+          MATRIX_NAME: ${{ matrix.name }}
