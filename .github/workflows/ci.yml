@@ -39,7 +39,7 @@ jobs:
       # Meson 仅在未设置 CC/CXX 或显式以 `ccache <compiler>` 声明时启用 ccache
       CC: ccache ${{ matrix.cc }}
       CXX: ccache ${{ matrix.cxx }}
-      CCACHE_DIR: ${{ runner.temp }}/ccache
+      CCACHE_DIR: ${{ github.workspace }}/.cache/ccache
       CCACHE_MAXSIZE: 500M
       CCACHE_COMPRESS: 'true'
       CCACHE_COMPRESSLEVEL: '6'
