@@ -110,6 +110,9 @@ jobs:
       - name: Build
         run: meson compile -C buildDir
 
+      - name: Test examples
+        run: meson test -C buildDir --print-errorlogs
+
       - name: Show ccache statistics
         run: ccache --show-stats
 
@@ -124,6 +127,7 @@ jobs:
           executables = [
               t for t in targets
               if t.get("subproject") is None and t.get("type") == "executable"
+              and t["build_by_default"]
           ]
           assert executables, "No top-level example executables found in Meson build graph"
 

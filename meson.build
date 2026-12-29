@@ -5,7 +5,7 @@
 # 构建图会并入本工程；下面显式关闭所有仅供框架维护者使用的开关，让 IDE 的
 # 构建目标列表里不再出现测试、showcase、notebook、probe、playground。
 # 第三方依赖（FreeType/HarfBuzz/FriBiDi/SDL3…）仍由 NandinaUI 的构建图提供，
-# 这是源码集成的固有行为，说明见 docs/build.md。
+# 这是源码集成的固有行为，说明见 README.md 的构建选项部分。
 # ─────────────────────────────────────────────────────────────────────────
 
 project(
@@ -42,3 +42,4 @@ nandina_dep = nandina_subproject.get_variable('nandina_dep')
 
 subdir('examples')
 subdir('getting_started')
+subdir('tests')

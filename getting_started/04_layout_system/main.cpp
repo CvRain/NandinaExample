@@ -2,6 +2,9 @@
 #include <nandina/app/nan_window.hpp>
 #include <nandina/widget/controls.hpp>
 
+#include <stdexcept>
+#include <utility>
+
 using namespace nandina;
 
 namespace {
@@ -23,7 +26,9 @@ namespace {
             routes.add<FirstPage>();
 
             auto &router = use_routes(std::move(routes));
-            (void)router.start<FirstPage>();
+            if (!router.start<FirstPage>()) {
+                throw std::runtime_error("04_layout_system: failed to start the first page");
+            }
         }
     };
 }
@@ -40,5 +45,5 @@ int main() {
 
     MainWindow main_window{application, windowConfig};
 
-    application.run(main_window);
+    return application.run(main_window);
 }
