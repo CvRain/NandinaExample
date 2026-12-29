@@ -32,10 +32,12 @@ NandinaExample/
 ├── meson.build                  # 根构建配置（引入 subprojects/nandina 并关闭框架开发期开关）
 ├── getting_started/             # 与 NandinaUI《入门指南》章节配套的参考代码
 │   ├── 03_button_interaction/   # 按钮外观配置与交互回调
-│   └── 04_layout_system/        # 页面路由与布局系统起步骨架
+│   ├── 04_layout_system/        # 第 4 章的自定义窗口和初始页面
+│   └── 05_responsive_layout/    # 第 5 章的自适应布局
 ├── examples/                    # 独立专题示例与演示程序
 │   ├── 01_hello_nandina/        # 最小声明式 DSL 页面示例
 │   └── 02_hello_window/         # 命令式 vs 声明式写法与自定义 NanWindow / 路由
+├── tests/                       # 不需要桌面会话的示例回归测试
 ├── subprojects/
 │   └── nandina/                 # NandinaUI 框架本体（Git Submodule）
 └── docs/images/                 # 封面与展示素材
@@ -48,16 +50,15 @@ NandinaExample/
 | 目标名 | 源码路径 | 核心内容 |
 | --- | --- | --- |
 | `03_button_interaction` | [getting_started/03_button_interaction/main.cpp](getting_started/03_button_interaction/main.cpp) | 使用 `app::run` 启动应用，配置 `Button` 的 `tone` / `treatment` / `size` 与完整交互事件回调（点击、按压、释放、取消、悬停、焦点） |
-| `04_layout_system` | [getting_started/04_layout_system/main.cpp](getting_started/04_layout_system/main.cpp) | 使用 `NanWindow`、`Page` 与 `Routes` 搭建页面骨架，作为布局系统章节的起点工程 |
+| `04_layout_system` | [getting_started/04_layout_system/main.cpp](getting_started/04_layout_system/main.cpp) | 保留原目标名，对应第 4 章「更完整的窗口」。在 `NanWindow::on_setup()` 中注册并启动第一个 `Page` |
+| `05_responsive_layout` | [getting_started/05_responsive_layout/main.cpp](getting_started/05_responsive_layout/main.cpp) | 对应第 5 章「使用布局系统组织界面」。缩放窗口观察 `Row`、`Expanded`、`Column`、`Wrap` 和 `ScrollView` |
 
 ### 独立示例（`examples/`）
 
 | 目标名 | 源码路径 | 核心内容 |
 | --- | --- | --- |
 | `01_hello_nandina` | [examples/01_hello_nandina/main.cpp](examples/01_hello_nandina/main.cpp) | 使用 `NanApplication::run_page` 与声明式 DSL 创建居中 `Label` 的最小窗口程序 |
-| `02_hello_window` | [examples/02_hello_window/main.cpp](examples/02_hello_window/main.cpp) | 对比命令式与声明式 DSL 两种界面写法，演示自定义 `NanWindow`、`RouteOptions` 与页面路由 |
-
-> 示例库正在随 NandinaUI 1.0 文档持续扩充，后续将陆续补齐布局演练、响应式信号、多页面导航与综合桌面应用示例。
+| `02_hello_window` | [入口](examples/02_hello_window/main.cpp) · [页面与路由](examples/02_hello_window/main_window.hpp) | 用按钮在命令式页面与声明式 DSL 页面之间往返，比较同一控件树的两种写法 |
 
 ## 快速开始
 
@@ -148,7 +149,40 @@ meson compile -C buildDir 01_hello_nandina
 ./buildDir/examples/02_hello_window/02_hello_window
 ./buildDir/getting_started/03_button_interaction/03_button_interaction
 ./buildDir/getting_started/04_layout_system/04_layout_system
+./buildDir/getting_started/05_responsive_layout/05_responsive_layout
 ```
+
+每条命令都会打开一个窗口，关闭后再运行下一条。首次运行可以按下面的方法检查交互。
+
+| 示例 | 操作与预期结果 |
+| --- | --- |
+| `01_hello_nandina` | 窗口中央显示 `Hello nandina`，调整窗口大小时文字保持居中。 |
+| `02_hello_window` | 点击 **Show declarative UI** 进入声明式页面，再点击 **Show imperative UI** 返回。也可以在按钮获得焦点后用 Enter 或空格激活。 |
+| `03_button_interaction` | 从终端启动。按下按钮后把指针移到按钮外，观察取消日志。再次在按钮内按下并释放，观察点击日志。 |
+| `04_layout_system` | 启动后显示首个路由页面，中央文字为 `Hello world!`。 |
+| `05_responsive_layout` | 拖窄窗口，观察标题换行、徽标靠右和按钮分行。点击不同按钮会更新下方说明。继续缩小窗口高度后可以滚动查看内容。 |
+
+#### 对照源码看页面切换和窗口缩放
+
+在 [main_window.hpp](examples/02_hello_window/main_window.hpp) 中，先看 `MainWindow::on_setup()` 如何注册两个页面，再比较两个 `build()`。路由按页面类型查找，`RouteOptions::address` 用于显示。按钮回调在页面构建完成后才执行，因此按值捕获 `context.navigation()`，避免保留对临时 `PageContext` 的引用。
+
+在 [05_responsive_layout/main.cpp](getting_started/05_responsive_layout/main.cpp) 中，从 `content` 向上读。`Column` 纵向排列标题栏、操作区和说明，`width(fill)` 配合 `max_width(520)` 限制整体宽度。标题栏先为徽标和间距留出位置，`Expanded` 再把剩余宽度分给标题。按钮区用 `Wrap` 自动换行，`gap` 控制同行按钮之间的距离，`set_run_gap` 控制行距。
+
+下面是同一示例点击 **Wrap** 后的两次运行截图。换行位置会随字体和系统缩放变化。
+
+| 宽窗口（640 × 360） | 窄窗口（310 × 380） |
+| --- | --- |
+| ![三个按钮排在同一行](docs/images/05_layout_wide.png) | ![Wrap 按钮移到第二行，右上角的徽标仍然可见](docs/images/05_layout_narrow.png) |
+
+### 5. 运行回归测试
+
+在仓库根目录执行下列命令。Meson 会按需编译测试程序，平时只编译示例时会跳过它。
+
+```bash
+meson test -C buildDir --print-errorlogs
+```
+
+[`hello_window_navigation`](tests/hello_window_navigation.cpp) 使用内置字体，直接向示例的控件树派发 Enter 和空格键，检查起始页、进入声明式页面和返回起始页三个状态。它无需打开原生窗口。鼠标、窗口缩放和绘制效果可按上表检查。
 
 ## 构建说明与常用选项
 
@@ -168,11 +202,14 @@ meson setup buildDir -Dnandina:sdl3_source=vendored -Dnandina:linux_window_syste
 meson configure buildDir -Dnandina:physics2d=enabled
 ```
 
-如需将 `subprojects/nandina` 更新至框架最新提交：
+切换分支或拉取示例更新后，使用仓库记录的框架版本重新构建。
 
 ```bash
-git submodule update --remote subprojects/nandina
+git submodule update --init --recursive
+meson compile -C buildDir
 ```
+
+如果 Meson 找不到 `nandina`，请先确认 `subprojects/nandina/meson.build` 存在。`git submodule update --remote` 会切换到上游分支的新提交，只在主动升级框架并准备重新验证示例时使用。
 
 ## 如何新增一个示例
 
