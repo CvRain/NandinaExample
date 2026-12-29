@@ -15,6 +15,7 @@ subprojects/SDL3.wrap
 subprojects/freetype.wrap
 subprojects/fribidi.wrap
 subprojects/harfbuzz.wrap
+subprojects/libpng.wrap
 subprojects/nlohmann_json.wrap
 subprojects/spdlog.wrap
 subprojects/tomlplusplus.wrap

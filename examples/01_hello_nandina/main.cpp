@@ -25,5 +25,5 @@ auto main() -> int {
     };
 
     nandina::app::NanApplication application{};
-    application.run_page<MainPage>(window_config);
+    return application.run_page<MainPage>(window_config);
 }

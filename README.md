@@ -7,7 +7,7 @@
 **面向 [NandinaUI](https://github.com/CvRain/NandinaUI) 的官方示例代码与入门演示仓库，帮助你通过可直接运行的 C++26 桌面程序快速上手。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![C++](https://img.shields.io/badge/C%2B%2B-26-00599C.svg)]()
+![C++](https://img.shields.io/badge/C%2B%2B-26-00599C.svg)
 [![NandinaUI](https://img.shields.io/badge/Framework-NandinaUI-2F855A.svg)](https://github.com/CvRain/NandinaUI)
 [![Examples CI](https://github.com/CvRain/NandinaExample/actions/workflows/ci.yml/badge.svg)](https://github.com/CvRain/NandinaExample/actions/workflows/ci.yml)
 
@@ -32,10 +32,13 @@ NandinaExample/
 ├── meson.build                  # 根构建配置（引入 subprojects/nandina 并关闭框架开发期开关）
 ├── getting_started/             # 与 NandinaUI《入门指南》章节配套的参考代码
 │   ├── 03_button_interaction/   # 按钮外观配置与交互回调
-│   └── 04_layout_system/        # 页面路由与布局系统起步骨架
+│   ├── 04_layout_system/        # 第 4 章的自定义窗口和初始页面
+│   ├── 05_responsive_layout/    # 第 5 章的自适应布局
+│   └── 06_signal_counter/       # 第 6 章的信号、派生值与属性绑定
 ├── examples/                    # 独立专题示例与演示程序
 │   ├── 01_hello_nandina/        # 最小声明式 DSL 页面示例
 │   └── 02_hello_window/         # 命令式 vs 声明式写法与自定义 NanWindow / 路由
+├── tests/                       # 不需要桌面会话的示例回归测试
 ├── subprojects/
 │   └── nandina/                 # NandinaUI 框架本体（Git Submodule）
 └── docs/images/                 # 封面与展示素材
@@ -48,25 +51,24 @@ NandinaExample/
 | 目标名 | 源码路径 | 核心内容 |
 | --- | --- | --- |
 | `03_button_interaction` | [getting_started/03_button_interaction/main.cpp](getting_started/03_button_interaction/main.cpp) | 使用 `app::run` 启动应用，配置 `Button` 的 `tone` / `treatment` / `size` 与完整交互事件回调（点击、按压、释放、取消、悬停、焦点） |
-| `04_layout_system` | [getting_started/04_layout_system/main.cpp](getting_started/04_layout_system/main.cpp) | 使用 `NanWindow`、`Page` 与 `Routes` 搭建页面骨架，作为布局系统章节的起点工程 |
+| `04_layout_system` | [getting_started/04_layout_system/main.cpp](getting_started/04_layout_system/main.cpp) | 保留原目标名，对应第 4 章「更完整的窗口」。在 `NanWindow::on_setup()` 中注册并启动第一个 `Page` |
+| `05_responsive_layout` | [getting_started/05_responsive_layout/main.cpp](getting_started/05_responsive_layout/main.cpp) | 对应第 5 章「使用布局系统组织界面」。缩放窗口观察 `Row`、`Expanded`、`Column`、`Wrap` 和 `ScrollView` |
+| `06_signal_counter` | [布局与入口](getting_started/06_signal_counter/main.cpp) · [信号与绑定](getting_started/06_signal_counter/counter.hpp) | 对应第 6 章「用信号驱动界面更新」。用计数器观察 `Signal`、`Computed`、`Effect` 和批量更新 |
 
 ### 独立示例（`examples/`）
 
 | 目标名 | 源码路径 | 核心内容 |
 | --- | --- | --- |
 | `01_hello_nandina` | [examples/01_hello_nandina/main.cpp](examples/01_hello_nandina/main.cpp) | 使用 `NanApplication::run_page` 与声明式 DSL 创建居中 `Label` 的最小窗口程序 |
-| `02_hello_window` | [examples/02_hello_window/main.cpp](examples/02_hello_window/main.cpp) | 对比命令式与声明式 DSL 两种界面写法，演示自定义 `NanWindow`、`RouteOptions` 与页面路由 |
-
-> 示例库正在随 NandinaUI 1.0 文档持续扩充，后续将陆续补齐布局演练、响应式信号、多页面导航与综合桌面应用示例。
+| `02_hello_window` | [入口](examples/02_hello_window/main.cpp) · [页面与路由](examples/02_hello_window/main_window.hpp) | 用按钮在命令式页面与声明式 DSL 页面之间往返，比较同一控件树的两种写法 |
 
 ## 快速开始
 
 ### 环境要求
 
-- **操作系统**：Linux 桌面（Wayland / X11，正式支持）；Windows（实验性支持，配置方式参见 [NandinaUI 主仓库说明](https://github.com/CvRain/NandinaUI#快速开始)）
-- **编译器**：支持 C++26 的 **GCC ≥ 16** 或 **Clang ≥ 21**
-- **构建工具**：Meson（建议 ≥ 1.7）、Ninja、CMake、Python 3、`pkg-config`
-- **系统依赖（Linux）**：OpenSSL ≥ 3.0 与 X11 / Wayland 图形开发库
+- **Linux 桌面**（Wayland / X11）使用支持 C++26 的 GCC ≥ 16 或 Clang ≥ 21，需要 `pkg-config`、OpenSSL ≥ 3.0 与 X11 / Wayland 图形开发库。
+- **Windows** 仍为实验性支持。按锁定框架的版本要求，使用 Visual Studio 2026（MSVC ≥ 19.50）或 MSYS2 UCRT64（GCC ≥ 16）。
+- **通用工具** 包括 Git、Meson（建议 ≥ 1.7，CI 使用 1.7.2）、Ninja、CMake 和 Python 3。
 
 > SDL3、FreeType、HarfBuzz、FriBidi、utf8proc、spdlog、toml++、nlohmann/json 等第三方库由 NandinaUI 的 Meson wrap 自动拉取并默认静态编译；当系统已安装 SDL3 ≥ 3.4.0 时，本仓库默认优先复用系统 SDL3（`sdl3_source=auto`），否则自动回退到内置源码构建。
 
@@ -83,7 +85,7 @@ cd NandinaExample
 git submodule update --init --recursive
 ```
 
-### 2. 安装系统依赖（Linux）
+### 2. 准备构建环境
 
 <details>
 <summary><strong>Debian / Ubuntu</strong></summary>
@@ -125,17 +127,39 @@ sudo dnf install -y \
 
 </details>
 
-### 3. 配置与编译
+<details>
+<summary><strong>Windows（MSVC）</strong></summary>
+
+安装 Visual Studio 的「使用 C++ 的桌面开发」工作负载、Windows SDK 和 Python 3。在 **x64 Native Tools Command Prompt for VS** 中进入仓库根目录，确认 `cl`、`meson`、`ninja` 和 `cmake` 都能找到。缺少构建工具时，可在 Python 虚拟环境内执行 `python -m pip install meson ninja cmake`。
+
+根工程与框架都优先请求 `c++26`。如果 Meson 的 MSVC 选项只提供 `c++latest`，构建会自动选择 `/std:c++latest`。这仍需要支持相应 C++ 特性的编译器。若在 `typography_scale.hpp` 遇到 `C3615`，请先用 `cl` 检查工具集版本。
+
+</details>
+
+<details>
+<summary><strong>Windows（MSYS2 UCRT64）</strong></summary>
+
+在 [MSYS2 UCRT64 终端](https://www.msys2.org/docs/environments/)中安装工具和依赖，包括 UCRT64 版 [Meson](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-meson)。
 
 ```bash
-# 配置构建目录（若需显式指定编译器，可加 CC=clang-21 CXX=clang++-21）
-meson setup buildDir
+pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,meson,ninja,cmake,pkgconf,python,openssl,zlib}
+g++ --version
+```
 
-# 编译全部示例
+在同一个终端中完成配置、编译和运行，确保能找到 UCRT64 的运行时 DLL。切换 MSVC 与 GCC 时，请分别使用不同的构建目录。
+
+</details>
+
+### 3. 配置与编译
+
+在仓库根目录配置构建目录，然后编译全部示例。
+
+```bash
+meson setup buildDir
 meson compile -C buildDir
 ```
 
-也可以只编译单个示例目标：
+如果 Linux 上安装了多个编译器，可以在第一次配置时用 `CC=clang-21 CXX=clang++-21 meson setup buildDir` 指定版本。只要构建目录已经配置好，就可以单独编译一个示例。
 
 ```bash
 meson compile -C buildDir 01_hello_nandina
@@ -148,7 +172,59 @@ meson compile -C buildDir 01_hello_nandina
 ./buildDir/examples/02_hello_window/02_hello_window
 ./buildDir/getting_started/03_button_interaction/03_button_interaction
 ./buildDir/getting_started/04_layout_system/04_layout_system
+./buildDir/getting_started/05_responsive_layout/05_responsive_layout
+./buildDir/getting_started/06_signal_counter/06_signal_counter
 ```
+
+以上命令适用于 Linux。Windows 可运行对应目录中的 `.exe`，例如 `.\buildDir\examples\02_hello_window\02_hello_window.exe`。每条命令都会打开一个窗口，关闭后再运行下一条。首次运行可以按下面的方法检查交互。
+
+| 示例 | 操作与预期结果 |
+| --- | --- |
+| `01_hello_nandina` | 窗口中央显示 `Hello nandina`，调整窗口大小时文字保持居中。 |
+| `02_hello_window` | 点击 **Show declarative UI** 进入声明式页面，再点击 **Show imperative UI** 返回。也可以在按钮获得焦点后用 Enter 或空格激活。 |
+| `03_button_interaction` | 从终端启动。按下按钮后把指针移到按钮外，观察取消日志。再次在按钮内按下并释放，观察点击日志。 |
+| `04_layout_system` | 启动后显示首个路由页面，中央文字为 `Hello world!`。 |
+| `05_responsive_layout` | 拖窄窗口，观察标题换行、徽标靠右和按钮分行。点击不同按钮会更新下方说明。继续缩小窗口高度后可以滚动查看内容。 |
+| `06_signal_counter` | 依次点击 **Add 1**、**Switch step**、**Add 5**，计数为 6，进度条填充 60%。再点一次，计数停在 10，**Add 5** 变为不可用。点 **Reset** 恢复初始状态。 |
+
+#### 对照源码看页面切换和窗口缩放
+
+在 [main_window.hpp](examples/02_hello_window/main_window.hpp) 中，先看 `MainWindow::on_setup()` 如何注册两个页面，再比较两个 `build()`。路由按页面类型查找，`RouteOptions::address` 用于显示。按钮回调在页面构建完成后才执行，因此按值捕获 `context.navigation()`，避免保留对临时 `PageContext` 的引用。
+
+在 [05_responsive_layout/main.cpp](getting_started/05_responsive_layout/main.cpp) 中，从 `content` 向上读。`Column` 纵向排列标题栏、操作区和说明，`width(fill)` 配合 `max_width(520)` 限制整体宽度。标题栏先为徽标和间距留出位置，`Expanded` 再把剩余宽度分给标题。按钮区用 `Wrap` 自动换行，`gap` 控制同行按钮之间的距离，`set_run_gap` 控制行距。
+
+下面是同一示例点击 **Wrap** 后的两次运行截图。换行位置会随字体和系统缩放变化。
+
+| 宽窗口（640 × 360） | 窄窗口（310 × 380） |
+| --- | --- |
+| ![三个按钮排在同一行](docs/images/05_layout_wide.png) | ![Wrap 按钮移到第二行，右上角的徽标仍然可见](docs/images/05_layout_narrow.png) |
+
+#### 用计数器观察一次更新
+
+两张运行截图只差一次 **Add 5** 点击。计数达到上限后，进度条填满，按钮同时变灰。
+
+| 当前计数为 6，步长为 5 | 再点一次，计数停在 10 |
+| --- | --- |
+| ![进度为 60%，Add 5 可用](docs/images/06_counter_step.png) | ![进度满格，Add 5 已禁用](docs/images/06_counter_goal.png) |
+
+打开 [counter.hpp](getting_started/06_signal_counter/counter.hpp)，找到 `ui.signal_value()` 创建的 `count` 和 `step`。这两个信号由页面作用域持有，分别记录当前计数和每次增加的步长。对照界面试下面三个操作。
+
+1. **Switch step** 只改变步长。按钮文字从 **Add 1** 变成 **Add 5**，计数和进度条保持不变。
+2. **Add** 的回调用 `step.peek()` 读取当前步长，用 `count.update()` 更新计数。与 `peek()` 不同，`ui.computed()` 中的 `get()` 会跟踪依赖。计数变化后，`bind_text()` 和 `ui.bind()` 把派生值同步到文字、进度条和按钮的禁用状态。
+3. **Reset** 用 `reactive::batch()` 一起把计数设为 0、步长设为 1。在终端观察 `ui.effect()` 输出的日志，从计数 10、步长 5 重置时，只会新增一条 `Counter: count=0, step=1`。再次重置时两个值都没变，日志不会重复。
+
+### 5. 运行回归测试
+
+在仓库根目录执行下列命令。Meson 会按需编译测试程序，平时只编译示例时会跳过它。
+
+```bash
+meson test -C buildDir --print-errorlogs
+```
+
+两个测试都无需打开原生窗口。鼠标、窗口缩放和绘制效果可按上表检查。
+
+- [`hello_window_navigation`](tests/hello_window_navigation.cpp) 使用内置字体，向示例的控件树派发 Enter 和空格键，检查起始页、进入声明式页面和返回起始页三个状态。
+- [`signal_counter`](tests/signal_counter.cpp) 使用示例的真实按钮，检查切换步长、计数上限、按钮禁用和重置后的文字与进度，同时确认批量重置只报告一次最终状态，重复重置不再报告。
 
 ## 构建说明与常用选项
 
@@ -161,22 +237,25 @@ meson compile -C buildDir 01_hello_nandina
 如需覆盖任意子项目选项，可通过 `-Dnandina:<option>=<value>` 传入，例如：
 
 ```bash
-# 强制使用内置源码构建 SDL3 并仅启用 X11 后端
-meson setup buildDir -Dnandina:sdl3_source=vendored -Dnandina:linux_window_system=x11
+# 在已有构建目录改用内置 SDL3 并仅启用 X11 后端
+meson configure buildDir -Dnandina:sdl3_source=vendored -Dnandina:linux_window_system=x11
 
 # 为需要使用 2D 物理桥接的示例开启 Box2D
 meson configure buildDir -Dnandina:physics2d=enabled
 ```
 
-如需将 `subprojects/nandina` 更新至框架最新提交：
+切换分支或拉取示例更新后，使用仓库记录的框架版本重新构建。
 
 ```bash
-git submodule update --remote subprojects/nandina
+git submodule update --init --recursive
+meson compile -C buildDir
 ```
+
+如果 Meson 找不到 `nandina`，请先确认 `subprojects/nandina/meson.build` 存在。`git submodule update --remote` 会切换到上游分支的新提交，只在主动升级框架并准备重新验证示例时使用。
 
 ## 如何新增一个示例
 
-1. 在 `examples/` 或 `getting_started/` 下创建新目录，例如 `examples/03_my_example/`，并放入 `main.cpp` 与 `meson.build`：
+1. 在 `examples/` 或 `getting_started/` 下创建新目录，例如 `examples/03_my_example/`。可以复制 [最小窗口的 main.cpp](examples/01_hello_nandina/main.cpp) 作为起点，修改窗口标题，并在新目录中创建以下 `meson.build`。
 
 ```meson
 executable(
@@ -192,9 +271,10 @@ executable(
 subdir('03_my_example')
 ```
 
-3. 重新编译并运行：
+3. 如果已有 `buildDir`，先让 Meson 重新读取目标列表，再按名称编译和运行。跳过这一步可能会看到 `target not found`。首次配置请用 `meson setup buildDir`。
 
 ```bash
+meson setup --reconfigure buildDir
 meson compile -C buildDir 03_my_example
 ./buildDir/examples/03_my_example/03_my_example
 ```
