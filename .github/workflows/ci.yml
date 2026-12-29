@@ -74,7 +74,7 @@ jobs:
       # NandinaUI 的第三方依赖 wrap 位于 subprojects/nandina/subprojects 下。
       # 以 *.wrap 哈希作为精确缓存键（不使用 restore-keys），避免依赖版本升级后命中陈旧检出。
       - name: Restore wrap dependency cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: subprojects/nandina/subprojects
           key: wraps-${{ hashFiles('subprojects/nandina/subprojects/*.wrap') }}
@@ -94,7 +94,7 @@ jobs:
           meson subprojects download --sourcedir subprojects/nandina $wraps
 
       - name: Restore ccache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-${{ matrix.name }}-${{ hashFiles('meson.build', 'subprojects/nandina/meson.build', 'subprojects/nandina/subprojects/*.wrap') }}-${{ github.sha }}
