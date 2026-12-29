@@ -7,7 +7,7 @@
 **面向 [NandinaUI](https://github.com/CvRain/NandinaUI) 的官方示例代码与入门演示仓库，帮助你通过可直接运行的 C++26 桌面程序快速上手。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![C++](https://img.shields.io/badge/C%2B%2B-26-00599C.svg)]()
+![C++](https://img.shields.io/badge/C%2B%2B-26-00599C.svg)
 [![NandinaUI](https://img.shields.io/badge/Framework-NandinaUI-2F855A.svg)](https://github.com/CvRain/NandinaUI)
 [![Examples CI](https://github.com/CvRain/NandinaExample/actions/workflows/ci.yml/badge.svg)](https://github.com/CvRain/NandinaExample/actions/workflows/ci.yml)
 
@@ -64,10 +64,9 @@ NandinaExample/
 
 ### 环境要求
 
-- **操作系统**：Linux 桌面（Wayland / X11，正式支持）；Windows（实验性支持，配置方式参见 [NandinaUI 主仓库说明](https://github.com/CvRain/NandinaUI#快速开始)）
-- **编译器**：支持 C++26 的 **GCC ≥ 16** 或 **Clang ≥ 21**
-- **构建工具**：Meson（建议 ≥ 1.7）、Ninja、CMake、Python 3、`pkg-config`
-- **系统依赖（Linux）**：OpenSSL ≥ 3.0 与 X11 / Wayland 图形开发库
+- **Linux 桌面**（Wayland / X11）使用支持 C++26 的 GCC ≥ 16 或 Clang ≥ 21，需要 `pkg-config`、OpenSSL ≥ 3.0 与 X11 / Wayland 图形开发库。
+- **Windows** 仍为实验性支持。按锁定框架的版本要求，使用 Visual Studio 2026（MSVC ≥ 19.50）或 MSYS2 UCRT64（GCC ≥ 16）。
+- **通用工具** 包括 Git、Meson（建议 ≥ 1.7，CI 使用 1.7.2）、Ninja、CMake 和 Python 3。
 
 > SDL3、FreeType、HarfBuzz、FriBidi、utf8proc、spdlog、toml++、nlohmann/json 等第三方库由 NandinaUI 的 Meson wrap 自动拉取并默认静态编译；当系统已安装 SDL3 ≥ 3.4.0 时，本仓库默认优先复用系统 SDL3（`sdl3_source=auto`），否则自动回退到内置源码构建。
 
@@ -84,7 +83,7 @@ cd NandinaExample
 git submodule update --init --recursive
 ```
 
-### 2. 安装系统依赖（Linux）
+### 2. 准备构建环境
 
 <details>
 <summary><strong>Debian / Ubuntu</strong></summary>
@@ -126,17 +125,39 @@ sudo dnf install -y \
 
 </details>
 
-### 3. 配置与编译
+<details>
+<summary><strong>Windows（MSVC）</strong></summary>
+
+安装 Visual Studio 的「使用 C++ 的桌面开发」工作负载、Windows SDK 和 Python 3。在 **x64 Native Tools Command Prompt for VS** 中进入仓库根目录，确认 `cl`、`meson`、`ninja` 和 `cmake` 都能找到。缺少构建工具时，可在 Python 虚拟环境内执行 `python -m pip install meson ninja cmake`。
+
+根工程与框架都优先请求 `c++26`。如果 Meson 的 MSVC 选项只提供 `c++latest`，构建会自动选择 `/std:c++latest`。这仍需要支持相应 C++ 特性的编译器。若在 `typography_scale.hpp` 遇到 `C3615`，请先用 `cl` 检查工具集版本。
+
+</details>
+
+<details>
+<summary><strong>Windows（MSYS2 UCRT64）</strong></summary>
+
+在 [MSYS2 UCRT64 终端](https://www.msys2.org/docs/environments/)中安装工具和依赖，包括 UCRT64 版 [Meson](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-meson)。
 
 ```bash
-# 配置构建目录（若需显式指定编译器，可加 CC=clang-21 CXX=clang++-21）
-meson setup buildDir
+pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,meson,ninja,cmake,pkgconf,python,openssl,zlib}
+g++ --version
+```
 
-# 编译全部示例
+在同一个终端中完成配置、编译和运行，确保能找到 UCRT64 的运行时 DLL。切换 MSVC 与 GCC 时，请分别使用不同的构建目录。
+
+</details>
+
+### 3. 配置与编译
+
+在仓库根目录配置构建目录，然后编译全部示例。
+
+```bash
+meson setup buildDir
 meson compile -C buildDir
 ```
 
-也可以只编译单个示例目标：
+如果 Linux 上安装了多个编译器，可以在第一次配置时用 `CC=clang-21 CXX=clang++-21 meson setup buildDir` 指定版本。只要构建目录已经配置好，就可以单独编译一个示例。
 
 ```bash
 meson compile -C buildDir 01_hello_nandina
@@ -152,7 +173,7 @@ meson compile -C buildDir 01_hello_nandina
 ./buildDir/getting_started/05_responsive_layout/05_responsive_layout
 ```
 
-每条命令都会打开一个窗口，关闭后再运行下一条。首次运行可以按下面的方法检查交互。
+以上命令适用于 Linux。Windows 可运行对应目录中的 `.exe`，例如 `.\buildDir\examples\02_hello_window\02_hello_window.exe`。每条命令都会打开一个窗口，关闭后再运行下一条。首次运行可以按下面的方法检查交互。
 
 | 示例 | 操作与预期结果 |
 | --- | --- |
@@ -195,8 +216,8 @@ meson test -C buildDir --print-errorlogs
 如需覆盖任意子项目选项，可通过 `-Dnandina:<option>=<value>` 传入，例如：
 
 ```bash
-# 强制使用内置源码构建 SDL3 并仅启用 X11 后端
-meson setup buildDir -Dnandina:sdl3_source=vendored -Dnandina:linux_window_system=x11
+# 在已有构建目录改用内置 SDL3 并仅启用 X11 后端
+meson configure buildDir -Dnandina:sdl3_source=vendored -Dnandina:linux_window_system=x11
 
 # 为需要使用 2D 物理桥接的示例开启 Box2D
 meson configure buildDir -Dnandina:physics2d=enabled
@@ -213,7 +234,7 @@ meson compile -C buildDir
 
 ## 如何新增一个示例
 
-1. 在 `examples/` 或 `getting_started/` 下创建新目录，例如 `examples/03_my_example/`，并放入 `main.cpp` 与 `meson.build`：
+1. 在 `examples/` 或 `getting_started/` 下创建新目录，例如 `examples/03_my_example/`。可以复制 [最小窗口的 main.cpp](examples/01_hello_nandina/main.cpp) 作为起点，修改窗口标题，并在新目录中创建以下 `meson.build`。
 
 ```meson
 executable(
@@ -229,9 +250,10 @@ executable(
 subdir('03_my_example')
 ```
 
-3. 重新编译并运行：
+3. 如果已有 `buildDir`，先让 Meson 重新读取目标列表，再按名称编译和运行。跳过这一步可能会看到 `target not found`。首次配置请用 `meson setup buildDir`。
 
 ```bash
+meson setup --reconfigure buildDir
 meson compile -C buildDir 03_my_example
 ./buildDir/examples/03_my_example/03_my_example
 ```

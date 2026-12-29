@@ -13,7 +13,8 @@ project(
     'cpp',
     version: '0.1.0',
     default_options: [
-        'cpp_std=c++26',
+        # 与框架一致，优先使用 C++26。Meson 1.7 在 MSVC 下用 c++latest。
+        'cpp_std=c++26,c++latest',
         # 子项目会继承主项目的 default_library。缺省时 FreeType / HarfBuzz 会被
         # 构建成共享库，示例可执行文件会额外依赖 .so；这里固定为静态链接。
         'default_library=static',
@@ -39,6 +40,19 @@ nandina_subproject = subproject(
     default_options: nandina_consumer_options,
 )
 nandina_dep = nandina_subproject.get_variable('nandina_dep')
+
+# Meson 1.7 从 CMake 导入 SDL3 静态库时，会遗漏部分 Windows 链接依赖。
+# 系统 SDL3 和共享库使用各自提供的链接选项。
+if (host_machine.system() == 'windows'
+    and nandina_subproject.get_variable('sdl3_origin') == 'vendored'
+    and nandina_subproject.get_variable('sdl3_linkage') == 'static')
+    cpp = meson.get_compiler('cpp')
+    sdl_windows_libs = []
+    foreach lib : ['winmm', 'imm32', 'version', 'setupapi', 'dinput8']
+        sdl_windows_libs += cpp.find_library(lib)
+    endforeach
+    nandina_dep = declare_dependency(dependencies: [nandina_dep] + sdl_windows_libs)
+endif
 
 subdir('examples')
 subdir('getting_started')
