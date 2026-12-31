@@ -31,10 +31,10 @@
 NandinaExample/
 ├── meson.build                  # 根构建配置（引入 subprojects/nandina 并关闭框架开发期开关）
 ├── getting_started/             # 与 NandinaUI《入门指南》章节配套的参考代码
-│   ├── 03_button_interaction/   # 按钮外观配置与交互回调
-│   ├── 04_layout_system/        # 第 4 章的自定义窗口和初始页面
-│   ├── 05_responsive_layout/    # 第 5 章的自适应布局
-│   └── 06_signal_counter/       # 第 6 章的信号、派生值与属性绑定
+│   ├── 03_button_interaction/   # 第 3 章：按钮外观配置与交互回调
+│   ├── 04_more_complete_window/ # 第 4 章：自定义窗口、on_setup 与首个路由页
+│   ├── 05_layout_system/        # 第 5 章：布局系统与计数器界面骨架
+│   └── 06_signal_system/        # 第 6 章：响应式信号、派生值与属性绑定
 ├── examples/                    # 独立专题示例与演示程序
 │   ├── 01_hello_nandina/        # 最小声明式 DSL 页面示例
 │   └── 02_hello_window/         # 命令式 vs 声明式写法与自定义 NanWindow / 路由
@@ -51,9 +51,9 @@ NandinaExample/
 | 目标名 | 源码路径 | 核心内容 |
 | --- | --- | --- |
 | `03_button_interaction` | [getting_started/03_button_interaction/main.cpp](getting_started/03_button_interaction/main.cpp) | 使用 `app::run` 启动应用，配置 `Button` 的 `tone` / `treatment` / `size` 与完整交互事件回调（点击、按压、释放、取消、悬停、焦点） |
-| `04_layout_system` | [getting_started/04_layout_system/main.cpp](getting_started/04_layout_system/main.cpp) | 保留原目标名，对应第 4 章「更完整的窗口」。在 `NanWindow::on_setup()` 中注册并启动第一个 `Page` |
-| `05_responsive_layout` | [getting_started/05_responsive_layout/main.cpp](getting_started/05_responsive_layout/main.cpp) | 对应第 5 章「使用布局系统组织界面」。缩放窗口观察 `Row`、`Expanded`、`Column`、`Wrap` 和 `ScrollView` |
-| `06_signal_counter` | [布局与入口](getting_started/06_signal_counter/main.cpp) · [信号与绑定](getting_started/06_signal_counter/counter.hpp) | 对应第 6 章「用信号驱动界面更新」。用计数器观察 `Signal`、`Computed`、`Effect` 和批量更新 |
+| `04_more_complete_window` | [getting_started/04_more_complete_window/main.cpp](getting_started/04_more_complete_window/main.cpp) | 对应第 4 章「更完整的窗口」。继承 `NanWindow`，在 `on_setup()` 中注册路由表并启动首个 `Page` |
+| `05_layout_system` | [getting_started/05_layout_system/main.cpp](getting_started/05_layout_system/main.cpp) | 对应第 5 章「使用布局系统组织界面」。用 `Padding`、`Column`、`Row`、`Grid`、`Expanded` 搭出自适应计数器骨架 |
+| `06_signal_system` | [getting_started/06_signal_system/main.cpp](getting_started/06_signal_system/main.cpp) | 对应第 6 章「用信号驱动界面更新」。用 `Signal`、`Computed`、`Effect`、`batch` 与统一 DSL 属性绑定驱动计数器 |
 
 ### 独立示例（`examples/`）
 
@@ -171,9 +171,9 @@ meson compile -C buildDir 01_hello_nandina
 ./buildDir/examples/01_hello_nandina/01_hello_nandina
 ./buildDir/examples/02_hello_window/02_hello_window
 ./buildDir/getting_started/03_button_interaction/03_button_interaction
-./buildDir/getting_started/04_layout_system/04_layout_system
-./buildDir/getting_started/05_responsive_layout/05_responsive_layout
-./buildDir/getting_started/06_signal_counter/06_signal_counter
+./buildDir/getting_started/04_more_complete_window/04_more_complete_window
+./buildDir/getting_started/05_layout_system/05_layout_system
+./buildDir/getting_started/06_signal_system/06_signal_system
 ```
 
 以上命令适用于 Linux。Windows 可运行对应目录中的 `.exe`，例如 `.\buildDir\examples\02_hello_window\02_hello_window.exe`。每条命令都会打开一个窗口，关闭后再运行下一条。首次运行可以按下面的方法检查交互。
@@ -183,35 +183,15 @@ meson compile -C buildDir 01_hello_nandina
 | `01_hello_nandina` | 窗口中央显示 `Hello nandina`，调整窗口大小时文字保持居中。 |
 | `02_hello_window` | 点击 **Show declarative UI** 进入声明式页面，再点击 **Show imperative UI** 返回。也可以在按钮获得焦点后用 Enter 或空格激活。 |
 | `03_button_interaction` | 从终端启动。按下按钮后把指针移到按钮外，观察取消日志。再次在按钮内按下并释放，观察点击日志。 |
-| `04_layout_system` | 启动后显示首个路由页面，中央文字为 `Hello world!`。 |
-| `05_responsive_layout` | 拖窄窗口，观察标题换行、徽标靠右和按钮分行。点击不同按钮会更新下方说明。继续缩小窗口高度后可以滚动查看内容。 |
-| `06_signal_counter` | 依次点击 **Add 1**、**Switch step**、**Add 5**，计数为 6，进度条填充 60%。再点一次，计数停在 10，**Add 5** 变为不可用。点 **Reset** 恢复初始状态。 |
+| `04_more_complete_window` | 启动后显示首个路由页，点击中央按钮跳转到第二个页面。 |
+| `05_layout_system` | 展示 114 计数器布局骨架，拖动缩放窗口观察卡片、`Grid` 与底栏的自适应表现。 |
+| `06_signal_system` | 点击 `-1` / `+1` / `-5` / `+5` 更新数值并观察终端日志；点击 `OK` 锁定全部增减按钮并切换为 `ghost` 样式；点击 `Reset` 在单次 `batch` 中解锁并复位回 `114`。 |
 
-#### 对照源码看页面切换和窗口缩放
+#### 对照源码看页面切换与响应式绑定
 
 在 [main_window.hpp](examples/02_hello_window/main_window.hpp) 中，先看 `MainWindow::on_setup()` 如何注册两个页面，再比较两个 `build()`。路由按页面类型查找，`RouteOptions::address` 用于显示。按钮回调在页面构建完成后才执行，因此按值捕获 `context.navigation()`，避免保留对临时 `PageContext` 的引用。
 
-在 [05_responsive_layout/main.cpp](getting_started/05_responsive_layout/main.cpp) 中，从 `content` 向上读。`Column` 纵向排列标题栏、操作区和说明，`width(fill)` 配合 `max_width(520)` 限制整体宽度。标题栏先为徽标和间距留出位置，`Expanded` 再把剩余宽度分给标题。按钮区用 `Wrap` 自动换行，`gap` 控制同行按钮之间的距离，`set_run_gap` 控制行距。
-
-下面是同一示例点击 **Wrap** 后的两次运行截图。换行位置会随字体和系统缩放变化。
-
-| 宽窗口（640 × 360） | 窄窗口（310 × 380） |
-| --- | --- |
-| ![三个按钮排在同一行](docs/images/05_layout_wide.png) | ![Wrap 按钮移到第二行，右上角的徽标仍然可见](docs/images/05_layout_narrow.png) |
-
-#### 用计数器观察一次更新
-
-两张运行截图只差一次 **Add 5** 点击。计数达到上限后，进度条填满，按钮同时变灰。
-
-| 当前计数为 6，步长为 5 | 再点一次，计数停在 10 |
-| --- | --- |
-| ![进度为 60%，Add 5 可用](docs/images/06_counter_step.png) | ![进度满格，Add 5 已禁用](docs/images/06_counter_goal.png) |
-
-打开 [counter.hpp](getting_started/06_signal_counter/counter.hpp)，找到 `ui.signal_value()` 创建的 `count` 和 `step`。这两个信号由页面作用域持有，分别记录当前计数和每次增加的步长。对照界面试下面三个操作。
-
-1. **Switch step** 只改变步长。按钮文字从 **Add 1** 变成 **Add 5**，计数和进度条保持不变。
-2. **Add** 的回调用 `step.peek()` 读取当前步长，用 `count.update()` 更新计数。与 `peek()` 不同，`ui.computed()` 中的 `get()` 会跟踪依赖。计数变化后，`bind_text()` 和 `ui.bind()` 把派生值同步到文字、进度条和按钮的禁用状态。
-3. **Reset** 用 `reactive::batch()` 一起把计数设为 0、步长设为 1。在终端观察 `ui.effect()` 输出的日志，从计数 10、步长 5 重置时，只会新增一条 `Counter: count=0, step=1`。再次重置时两个值都没变，日志不会重复。
+在 [06_signal_system/main.cpp](getting_started/06_signal_system/main.cpp) 中，所有状态都托管在页面作用域的 `ui.signal(...)` / `ui.computed(...)` 中，直接通过 `.text(text_value)`、`.disabled(locked)`、`.treatment(button_treatment)` 绑定到控件 DSL，按钮回调只修改状态本身，不再手动持有或修改其他控件指针。
 
 ### 5. 运行回归测试
 
@@ -221,10 +201,10 @@ meson compile -C buildDir 01_hello_nandina
 meson test -C buildDir --print-errorlogs
 ```
 
-两个测试都无需打开原生窗口。鼠标、窗口缩放和绘制效果可按上表检查。
+回归测试无需打开原生窗口：
 
 - [`hello_window_navigation`](tests/hello_window_navigation.cpp) 使用内置字体，向示例的控件树派发 Enter 和空格键，检查起始页、进入声明式页面和返回起始页三个状态。
-- [`signal_counter`](tests/signal_counter.cpp) 使用示例的真实按钮，检查切换步长、计数上限、按钮禁用和重置后的文字与进度，同时确认批量重置只报告一次最终状态，重复重置不再报告。
+- [`signal_counter`](tests/signal_counter.cpp) 校验第 6 章计数器对应的 `set()` / `update()`、`OK` 锁定与 `ghost` 样式切换、`peek()` 非追踪语义，以及 `reactive::batch()` 批量复位与同值去重。
 
 ## 构建说明与常用选项
 

@@ -1,8 +1,7 @@
 #include <nandina/app/nan_application.hpp>
 #include <nandina/app/nan_page.hpp>
+#include <nandina/app/nan_window.hpp>
 #include <nandina/widget/controls.hpp>
-
-#include "nandina/app/nan_window.hpp"
 
 using namespace nandina;
 
@@ -37,13 +36,13 @@ auto main() -> int {
             .height = 600,
         }
     };
-    application.run(main_window);
+    return application.run(main_window);
 }
 
 namespace {
     auto MainPage::build(app::PageContext &context) -> widget::View {
         const auto ui = context.ui();
-        const auto &nav = context.navigation();
+        const auto nav = context.navigation();
         return ui.center(
             ui.make<widget::Button>("04 more complete window")
             .font_size(28)
