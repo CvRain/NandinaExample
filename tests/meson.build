@@ -13,3 +13,11 @@ counter_test = executable(
     build_by_default: false,
 )
 test('signal_counter', counter_test)
+
+page_and_navigation_test = executable(
+    'page_and_navigation_test',
+    'page_and_navigation.cpp',
+    dependencies: page_and_navigation_dep,
+    build_by_default: false,
+)
+test('page_and_navigation', page_and_navigation_test)

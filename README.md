@@ -34,7 +34,8 @@ NandinaExample/
 │   ├── 03_button_interaction/   # 第 3 章：按钮外观配置与交互回调
 │   ├── 04_more_complete_window/ # 第 4 章：自定义窗口、on_setup 与首个路由页
 │   ├── 05_layout_system/        # 第 5 章：布局系统与计数器界面骨架
-│   └── 06_signal_system/        # 第 6 章：响应式信号、派生值与属性绑定
+│   ├── 06_signal_system/        # 第 6 章：响应式信号、派生值与属性绑定
+│   └── 07_page_and_navigation/  # 第 7 章：多文件工程、路由守卫重定向、常驻壳层与 NanStore
 ├── examples/                    # 独立专题示例与演示程序
 │   ├── 01_hello_nandina/        # 最小声明式 DSL 页面示例
 │   └── 02_hello_window/         # 命令式 vs 声明式写法与自定义 NanWindow / 路由
@@ -54,6 +55,7 @@ NandinaExample/
 | `04_more_complete_window` | [getting_started/04_more_complete_window/main.cpp](getting_started/04_more_complete_window/main.cpp) | 对应第 4 章「更完整的窗口」。继承 `NanWindow`，在 `on_setup()` 中注册路由表并启动首个 `Page` |
 | `05_layout_system` | [getting_started/05_layout_system/main.cpp](getting_started/05_layout_system/main.cpp) | 对应第 5 章「使用布局系统组织界面」。用 `Padding`、`Column`、`Row`、`Grid`、`Expanded` 搭出自适应计数器骨架 |
 | `06_signal_system` | [getting_started/06_signal_system/main.cpp](getting_started/06_signal_system/main.cpp) | 对应第 6 章「用信号驱动界面更新」。用 `Signal`、`Computed`、`Effect`、`batch` 与统一 DSL 属性绑定驱动计数器 |
+| `07_page_and_navigation` | [getting_started/07_page_and_navigation/](getting_started/07_page_and_navigation/) | 对应第 7 章「页面、路由与常驻框架」。多文件账号中心演示模块化路由、受保护页重定向、强类型参数页、`set_shell` 分组侧边栏、`NanStore` 与 `defer_section` 渐进加载 |
 
 ### 独立示例（`examples/`）
 
@@ -174,6 +176,7 @@ meson compile -C buildDir 01_hello_nandina
 ./buildDir/getting_started/04_more_complete_window/04_more_complete_window
 ./buildDir/getting_started/05_layout_system/05_layout_system
 ./buildDir/getting_started/06_signal_system/06_signal_system
+./buildDir/getting_started/07_page_and_navigation/07_page_and_navigation
 ```
 
 以上命令适用于 Linux。Windows 可运行对应目录中的 `.exe`，例如 `.\buildDir\examples\02_hello_window\02_hello_window.exe`。每条命令都会打开一个窗口，关闭后再运行下一条。首次运行可以按下面的方法检查交互。
@@ -186,6 +189,7 @@ meson compile -C buildDir 01_hello_nandina
 | `04_more_complete_window` | 启动后显示首个路由页，点击中央按钮跳转到第二个页面。 |
 | `05_layout_system` | 展示 114 计数器布局骨架，拖动缩放窗口观察卡片、`Grid` 与底栏的自适应表现。 |
 | `06_signal_system` | 点击 `-1` / `+1` / `-5` / `+5` 更新数值并观察终端日志；点击 `OK` 锁定全部增减按钮并切换为 `ghost` 样式；点击 `Reset` 在单次 `batch` 中解锁并复位回 `114`。 |
+| `07_page_and_navigation` | 启动后位于概览首页；未登录点击左侧「个人信息」会重定向至登录页，用演示账号（`alice` / `123456`）登录后自动回跳个人信息页并渐进加载最近活动，可继续进入带参详情页或点击「退出登录」。 |
 
 #### 对照源码看页面切换与响应式绑定
 
@@ -205,6 +209,7 @@ meson test -C buildDir --print-errorlogs
 
 - [`hello_window_navigation`](tests/hello_window_navigation.cpp) 使用内置字体，向示例的控件树派发 Enter 和空格键，检查起始页、进入声明式页面和返回起始页三个状态。
 - [`signal_counter`](tests/signal_counter.cpp) 校验第 6 章计数器对应的 `set()` / `update()`、`OK` 锁定与 `ghost` 样式切换、`peek()` 非追踪语义，以及 `reactive::batch()` 批量复位与同值去重。
+- [`page_and_navigation`](tests/page_and_navigation.cpp) 无头校验第 7 章账号中心工程：分组路由元数据、带参页无参拦截（`requires_params`）、未登录重定向、登录后自动挂载 `defer_section`、强类型传参跳转与退出登录守卫。
 
 ## 构建说明与常用选项
 
