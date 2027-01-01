@@ -21,3 +21,14 @@ page_and_navigation_test = executable(
     build_by_default: false,
 )
 test('page_and_navigation', page_and_navigation_test)
+
+theme_and_resources_test = executable(
+    'theme_and_resources_test',
+    'theme_and_resources.cpp',
+    cpp_args: [
+        '-DNANDINA_EXAMPLE_ASSETS_DIR="' + theme_and_resources_assets_dir + '"',
+    ],
+    dependencies: theme_and_resources_dep,
+    build_by_default: false,
+)
+test('theme_and_resources', theme_and_resources_test)

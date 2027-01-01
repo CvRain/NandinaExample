@@ -35,7 +35,8 @@ NandinaExample/
 │   ├── 04_more_complete_window/ # 第 4 章：自定义窗口、on_setup 与首个路由页
 │   ├── 05_layout_system/        # 第 5 章：布局系统与计数器界面骨架
 │   ├── 06_signal_system/        # 第 6 章：响应式信号、派生值与属性绑定
-│   └── 07_page_and_navigation/  # 第 7 章：多文件工程、路由守卫重定向、常驻壳层与 NanStore
+│   ├── 07_page_and_navigation/  # 第 7 章：多文件工程、路由守卫重定向、常驻壳层与 NanStore
+│   └── 08_theme_and_resources/  # 第 8 章：内置主题族与亮暗外观、本地目录头像图片与自定义字体
 ├── examples/                    # 独立专题示例与演示程序
 │   ├── 01_hello_nandina/        # 最小声明式 DSL 页面示例
 │   └── 02_hello_window/         # 命令式 vs 声明式写法与自定义 NanWindow / 路由
@@ -56,6 +57,7 @@ NandinaExample/
 | `05_layout_system` | [getting_started/05_layout_system/main.cpp](getting_started/05_layout_system/main.cpp) | 对应第 5 章「使用布局系统组织界面」。用 `Padding`、`Column`、`Row`、`Grid`、`Expanded` 搭出自适应计数器骨架 |
 | `06_signal_system` | [getting_started/06_signal_system/main.cpp](getting_started/06_signal_system/main.cpp) | 对应第 6 章「用信号驱动界面更新」。用 `Signal`、`Computed`、`Effect`、`batch` 与统一 DSL 属性绑定驱动计数器 |
 | `07_page_and_navigation` | [getting_started/07_page_and_navigation/](getting_started/07_page_and_navigation/) | 对应第 7 章「页面、路由与常驻框架」。多文件账号中心演示模块化路由、受保护页重定向、强类型参数页、`set_shell` 分组侧边栏、`NanStore` 与 `defer_section` 渐进加载 |
+| `08_theme_and_resources` | [getting_started/08_theme_and_resources/](getting_started/08_theme_and_resources/) | 对应第 8 章「主题、字体与资源入门」。在账号中心上增加 4 套内置主题族与亮暗外观实时切换、`mount_directory` 本地目录头像（`alice` / `bob` 不同图片）与自定义等宽字体族 |
 
 ### 独立示例（`examples/`）
 
@@ -177,6 +179,7 @@ meson compile -C buildDir 01_hello_nandina
 ./buildDir/getting_started/05_layout_system/05_layout_system
 ./buildDir/getting_started/06_signal_system/06_signal_system
 ./buildDir/getting_started/07_page_and_navigation/07_page_and_navigation
+./buildDir/getting_started/08_theme_and_resources/08_theme_and_resources
 ```
 
 以上命令适用于 Linux。Windows 可运行对应目录中的 `.exe`，例如 `.\buildDir\examples\02_hello_window\02_hello_window.exe`。每条命令都会打开一个窗口，关闭后再运行下一条。首次运行可以按下面的方法检查交互。
@@ -190,6 +193,7 @@ meson compile -C buildDir 01_hello_nandina
 | `05_layout_system` | 展示 114 计数器布局骨架，拖动缩放窗口观察卡片、`Grid` 与底栏的自适应表现。 |
 | `06_signal_system` | 点击 `-1` / `+1` / `-5` / `+5` 更新数值并观察终端日志；点击 `OK` 锁定全部增减按钮并切换为 `ghost` 样式；点击 `Reset` 在单次 `batch` 中解锁并复位回 `114`。 |
 | `07_page_and_navigation` | 启动后位于概览首页；未登录点击左侧「个人信息」会重定向至登录页，用演示账号（`alice` / `123456`）登录后自动回跳个人信息页并渐进加载最近活动，可继续进入带参详情页或点击「退出登录」。 |
+| `08_theme_and_resources` | 侧边栏底部可实时切换 4 套内置主题族与暗色模式；分别用 `alice` 与 `bob`（密码 `123456`）登录，可在侧边栏缩略图与个人信息页查看不同本地头像，并在账号标识与权限清单中观察自定义等宽字体与中文自动回退效果。 |
 
 #### 对照源码看页面切换与响应式绑定
 
@@ -210,6 +214,7 @@ meson test -C buildDir --print-errorlogs
 - [`hello_window_navigation`](tests/hello_window_navigation.cpp) 使用内置字体，向示例的控件树派发 Enter 和空格键，检查起始页、进入声明式页面和返回起始页三个状态。
 - [`signal_counter`](tests/signal_counter.cpp) 校验第 6 章计数器对应的 `set()` / `update()`、`OK` 锁定与 `ghost` 样式切换、`peek()` 非追踪语义，以及 `reactive::batch()` 批量复位与同值去重。
 - [`page_and_navigation`](tests/page_and_navigation.cpp) 无头校验第 7 章账号中心工程：分组路由元数据、带参页无参拦截（`requires_params`）、未登录重定向、登录后自动挂载 `defer_section`、强类型传参跳转与退出登录守卫。
+- [`theme_and_resources`](tests/theme_and_resources.cpp) 无头校验第 8 章主题与资源工程：`mount_directory` 挂载本地图片与字体资源、双头像解码、`register_font_family` 注册、内置主题族与亮暗偏好切换，以及 `alice` / `bob` 头像 URI 响应式更新。
 
 ## 构建说明与常用选项
 
