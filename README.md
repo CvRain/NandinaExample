@@ -37,6 +37,20 @@ NandinaExample/
 │   ├── 06_signal_system/        # 第 6 章：响应式信号、派生值与属性绑定
 │   ├── 07_page_and_navigation/  # 第 7 章：多文件工程、路由守卫重定向、常驻壳层与 NanStore
 │   └── 08_theme_and_resources/  # 第 8 章：内置主题族与亮暗外观、本地目录头像图片与自定义字体
+├── guides/                      # 与 NandinaUI《主题指南》与综合实战案例配套的可运行工程
+│   ├── 01_forms_and_validation/ # 01：响应式表单、实时校验与错误聚焦
+│   ├── 02_desktop_layouts/      # 02：三栏工作台、限宽阅读列、媒体网格与 AnchorCanvas
+│   ├── 03_overlays_and_menus/   # 03：全部 9 种浮层、弹窗与菜单组合演示
+│   ├── 04_data_views/           # 04：1000 行 DataTable / ListView / TreeView 虚拟化视图
+│   ├── 05_app_architecture/     # 05：模块化路由、分组侧栏、NanStore 与 defer_section
+│   ├── 06_async_and_loading_states/ # 06：AsyncScope 后台任务、进度条与四态加载反馈
+│   ├── 07_motion_and_reduced_motion/ # 07：.behavior / .spring / 动画组与减弱动效
+│   ├── 08_theming_and_branding/ # 08：自定义亮暗品牌主题族、实例覆写与对比度门禁
+│   ├── 10_custom_widgets/       # 10：自定义 NanControl（StepGauge）、ComponentTraits 与无障碍
+│   ├── case_auth_flow/          # 案例 1：用户登录与注册页
+│   ├── case_link_game/          # 案例 2：连连看小游戏
+│   ├── case_settings_center/    # 案例 3：桌面应用设置中心
+│   └── case_task_workbench/     # 案例 4：任务管理工作台
 ├── examples/                    # 独立专题示例与演示程序
 │   ├── 01_hello_nandina/        # 最小声明式 DSL 页面示例
 │   └── 02_hello_window/         # 命令式 vs 声明式写法与自定义 NanWindow / 路由
@@ -58,6 +72,26 @@ NandinaExample/
 | `06_signal_system` | [getting_started/06_signal_system/main.cpp](getting_started/06_signal_system/main.cpp) | 对应第 6 章「用信号驱动界面更新」。用 `Signal`、`Computed`、`Effect`、`batch` 与统一 DSL 属性绑定驱动计数器 |
 | `07_page_and_navigation` | [getting_started/07_page_and_navigation/](getting_started/07_page_and_navigation/) | 对应第 7 章「页面、路由与常驻框架」。多文件账号中心演示模块化路由、受保护页重定向、强类型参数页、`set_shell` 分组侧边栏、`NanStore` 与 `defer_section` 渐进加载 |
 | `08_theme_and_resources` | [getting_started/08_theme_and_resources/](getting_started/08_theme_and_resources/) | 对应第 8 章「主题、字体与资源入门」。在账号中心上增加 4 套内置主题族与亮暗外观实时切换、`mount_directory` 本地目录头像（`alice` / `bob` 不同图片）与自定义等宽字体族 |
+
+### 主题指南与综合案例配套工程（`guides/`）
+
+与主仓库 [NandinaUI 主题指南](https://github.com/CvRain/NandinaUI/blob/main/docs/guide/README.md) 对应，覆盖高频桌面开发场景与 4 个综合作品：
+
+| 目标名 | 源码路径 | 核心内容 |
+| --- | --- | --- |
+| `guide_01_forms_and_validation` | [guides/01_forms_and_validation/main.cpp](guides/01_forms_and_validation/main.cpp) | `TextField` / `TextArea` / `Select` / `Combobox` / `RadioGroup` / `Switch` / `Checkbox` 实时校验与首个非法字段聚焦 |
+| `guide_02_desktop_layouts` | [guides/02_desktop_layouts/main.cpp](guides/02_desktop_layouts/main.cpp) | 固定侧栏 + `Resizable` 三栏工作台、`.max_width(...)` 居中阅读列、`Grid` + `AspectRatio` 媒体卡与 `AnchorCanvas` 角标 |
+| `guide_03_overlays_and_menus` | [guides/03_overlays_and_menus/main.cpp](guides/03_overlays_and_menus/main.cpp) | `Dialog`（含内嵌 `Select`）、`AlertDialog`、`Sheet`、`CommandPalette`、`Popover`、`DropdownMenu`、`ContextMenu`、`HoverCard`、`Tooltip` |
+| `guide_04_data_views` | [guides/04_data_views/main.cpp](guides/04_data_views/main.cpp) | 1000 行可排序 `DataTable`（自定义徽章委托）、复用同模型的 `ListView` 与 `TreeView` 目录树 |
+| `guide_05_app_architecture` | [guides/05_app_architecture/main.cpp](guides/05_app_architecture/main.cpp) | 模块化 `Routes::add`、自动分组侧栏、`WorkspaceStore`、强类型参数页、`defer_section` 与耗时观测 |
+| `guide_06_async_and_loading_states` | [guides/06_async_and_loading_states/main.cpp](guides/06_async_and_loading_states/main.cpp) | `AsyncScope::run` + `CancellationToken` + `UiDispatcher` 节流进度与 `Skeleton` / `Spinner` / `ProgressBar` / `EmptyState` / `Alert` |
+| `guide_07_motion_and_reduced_motion` | [guides/07_motion_and_reduced_motion/main.cpp](guides/07_motion_and_reduced_motion/main.cpp) | `.behavior` / `.spring` / `parallel` 入场动画组与 `MotionPreference::reduced` 实时切换 |
+| `guide_08_theming_and_branding` | [guides/08_theming_and_branding/main.cpp](guides/08_theming_and_branding/main.cpp) | `register_family_pair` 自定义亮暗品牌族、实例 `set_override` 与 `ThemeContrastMode::enforce` 对比度拦截 |
+| `guide_10_custom_widgets` | [guides/10_custom_widgets/main.cpp](guides/10_custom_widgets/main.cpp) | 主题感知 `StepGauge` 自定义 `NanControl`、`ComponentTraits` 双向信号绑定与完整无障碍语义动作 |
+| `case_auth_flow` | [guides/case_auth_flow/main.cpp](guides/case_auth_flow/main.cpp) | 案例 1：登录/注册卡片页、`AuthStore`、`AsyncScope` 模拟鉴权与工作区首页跳转 |
+| `case_link_game` | [guides/case_link_game/main.cpp](guides/case_link_game/main.cpp) | 案例 2：6×8 连连看小游戏、两拐点 BFS 寻路、透明穿透自绘折线层、消除动效与结算弹窗 |
+| `case_settings_center` | [guides/case_settings_center/main.cpp](guides/case_settings_center/main.cpp) | 案例 3：双栏设置中心、实时预览主题/缩放/动效、`is_dirty` 脏检测与 `AlertDialog` 回滚拦截 |
+| `case_task_workbench` | [guides/case_task_workbench/main.cpp](guides/case_task_workbench/main.cpp) | 案例 4：任务管理工作台、搜索与可移除 `Chip` 筛选、`DataTable`、右侧 `Sheet` 详情抽屉与 `CommandPalette` |
 
 ### 独立示例（`examples/`）
 

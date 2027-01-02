@@ -56,4 +56,5 @@ endif
 
 subdir('examples')
 subdir('getting_started')
+subdir('guides')
 subdir('tests')
